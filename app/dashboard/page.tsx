@@ -111,7 +111,7 @@ function HistoryGridSkeleton() {
           className="overflow-hidden rounded-xl border border-border bg-white shadow-card"
           key={index}
         >
-          <Skeleton className="h-40 w-full rounded-none" />
+          <Skeleton className="aspect-video w-full rounded-none" />
           <div className="space-y-3 p-3">
             <Skeleton className="h-4 w-5/6" />
             <Skeleton className="h-4 w-2/3" />

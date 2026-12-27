@@ -8,6 +8,7 @@ import {
   deleteHistoryRecord,
   type HistoryFilters,
 } from "@/lib/db/queries";
+import { normalizeUploadedHistoryRecord } from "@/lib/db/history-sanitization";
 import { headers } from "next/headers";
 import { getMembershipByUserId } from "@/lib/db/membership_queries";
 
@@ -143,12 +144,12 @@ export async function POST(request: NextRequest) {
 
     // 验证每条记录的必需字段
     for (const record of records) {
-      const { id } = record;
+      const numericId = Number(record?.id);
 
-      if (!id) {
+      if (!record || !Number.isSafeInteger(numericId) || numericId <= 0) {
         return NextResponse.json(
           {
-            error: `记录缺少id: ${JSON.stringify(record)}`,
+            error: `记录缺少有效id: ${JSON.stringify(record)}`,
           },
           { status: 400 }
         );
@@ -180,26 +181,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 数据清理：将空字符串转换为null，避免bigint类型转换错误
-    const cleanRecord = (record: any) => {
-      const cleaned = { ...record };
-
-      // 对于bigint类型字段，空字符串需要转换为null
-      const bigintFields = ["cid", "author_mid", "view_at", "timestamp"];
-      bigintFields.forEach((field) => {
-        if (cleaned[field] === "" || cleaned[field] === undefined) {
-          cleaned[field] = null;
-        }
-      });
-
-      return cleaned;
-    };
-
-    // 准备要upsert的数据
-    const recordsToUpsert = records.map((record) => ({
-      ...cleanRecord(record),
-      user_id: session.user.id,
-    }));
+    // Normalize incoming upload payloads into DB insert records.
+    const recordsToUpsert = records.map((record) =>
+      normalizeUploadedHistoryRecord(record as Record<string, unknown>, session.user.id)
+    );
 
     // 执行批量upsert
     const upsertedRecords = isBatch

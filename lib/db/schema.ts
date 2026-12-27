@@ -31,6 +31,9 @@ export const bilibiliHistory = pgTable(
     author_name: text("author_name"), // 作者名称
     author_mid: bigint("author_mid", { mode: "number" }), // 作者ID
     timestamp: bigint("timestamp", { mode: "number" }), // 时间戳
+    progress: integer("progress"), // Watch progress in seconds (-1 means completed)
+    duration: integer("duration"), // Total duration in seconds
+    is_fav: boolean("is_fav"), // Whether the content is favorited
 
     // 我们自己的字段
     created_at: timestamp("created_at").notNull().defaultNow(), // 记录创建时间

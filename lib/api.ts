@@ -1,11 +1,13 @@
 // API 工具函数
 
-// 删除历史记录
+// Delete a history item by id.
 export async function deleteHistoryItem(
-  id: string
+  id: string | number
 ): Promise<{ success: boolean; message: string }> {
   try {
-    const response = await fetch(`/api/history?id=${encodeURIComponent(id)}`, {
+    const response = await fetch(
+      `/api/history?id=${encodeURIComponent(String(id))}`,
+      {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",

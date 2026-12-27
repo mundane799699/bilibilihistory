@@ -4,11 +4,14 @@ export interface HistoryItem {
   cover: string;
   business: "archive" | "pgc" | "article" | "article-list" | "live" | "cheese";
   view_at: number;
-  id: string;
-  cid?: string;
+  id: string | number;
+  cid?: string | number | null;
   author_name: string;
   author_mid: number;
-  uri?: string;
+  uri?: string | null;
+  progress?: number | null;
+  duration?: number | null;
+  is_fav?: boolean | null;
 }
 
 export interface DBConfig {

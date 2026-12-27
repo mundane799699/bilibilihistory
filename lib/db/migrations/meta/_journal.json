@@ -15,6 +15,13 @@
       "when": 1787397053916,
       "tag": "0001_conscious_korvac",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798361870900,
+      "tag": "0002_common_moira_mactaggert",
+      "breakpoints": true
     }
   ]
 }

@@ -111,6 +111,27 @@ export async function addHistoryRecords(records: NewBilibiliHistory[]) {
     .returning();
 }
 
+// Preserve existing playback/favorite metadata when older clients omit those fields.
+function buildHistoryConflictUpdateSet() {
+  return {
+    business: sql.raw(`excluded.business`),
+    bvid: sql.raw(`excluded.bvid`),
+    cid: sql.raw(`excluded.cid`),
+    title: sql.raw(`excluded.title`),
+    tag_name: sql.raw(`excluded.tag_name`),
+    cover: sql.raw(`excluded.cover`),
+    view_at: sql.raw(`excluded.view_at`),
+    uri: sql.raw(`excluded.uri`),
+    author_name: sql.raw(`excluded.author_name`),
+    author_mid: sql.raw(`excluded.author_mid`),
+    timestamp: sql.raw(`excluded.timestamp`),
+    progress: sql`COALESCE(excluded.progress, ${bilibiliHistory.progress})`,
+    duration: sql`COALESCE(excluded.duration, ${bilibiliHistory.duration})`,
+    is_fav: sql`COALESCE(excluded.is_fav, ${bilibiliHistory.is_fav})`,
+    updated_at: new Date(),
+  };
+}
+
 // Upsert单条历史记录（插入或更新）
 export async function upsertHistoryRecord(data: NewBilibiliHistory) {
   return await db
@@ -121,20 +142,7 @@ export async function upsertHistoryRecord(data: NewBilibiliHistory) {
     })
     .onConflictDoUpdate({
       target: [bilibiliHistory.id, bilibiliHistory.user_id],
-      set: {
-        business: sql.raw(`excluded.business`),
-        bvid: sql.raw(`excluded.bvid`),
-        cid: sql.raw(`excluded.cid`),
-        title: sql.raw(`excluded.title`),
-        tag_name: sql.raw(`excluded.tag_name`),
-        cover: sql.raw(`excluded.cover`),
-        view_at: sql.raw(`excluded.view_at`),
-        uri: sql.raw(`excluded.uri`),
-        author_name: sql.raw(`excluded.author_name`),
-        author_mid: sql.raw(`excluded.author_mid`),
-        timestamp: sql.raw(`excluded.timestamp`),
-        updated_at: new Date(),
-      },
+      set: buildHistoryConflictUpdateSet(),
     })
     .returning();
 }
@@ -148,25 +156,12 @@ export async function upsertHistoryRecords(records: NewBilibiliHistory[]) {
     .values(
       records.map((record) => ({
         ...sanitizeHistoryRecord(record),
-        updatedAt: new Date(),
+        updated_at: new Date(),
       }))
     )
     .onConflictDoUpdate({
       target: [bilibiliHistory.id, bilibiliHistory.user_id],
-      set: {
-        business: sql.raw(`excluded.business`),
-        bvid: sql.raw(`excluded.bvid`),
-        cid: sql.raw(`excluded.cid`),
-        title: sql.raw(`excluded.title`),
-        tag_name: sql.raw(`excluded.tag_name`),
-        cover: sql.raw(`excluded.cover`),
-        view_at: sql.raw(`excluded.view_at`),
-        uri: sql.raw(`excluded.uri`),
-        author_name: sql.raw(`excluded.author_name`),
-        author_mid: sql.raw(`excluded.author_mid`),
-        timestamp: sql.raw(`excluded.timestamp`),
-        updated_at: new Date(),
-      },
+      set: buildHistoryConflictUpdateSet(),
     })
     .returning();
 }
